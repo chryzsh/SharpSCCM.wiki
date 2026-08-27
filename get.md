@@ -31,6 +31,7 @@ Options:
   primary-users                 Get information on primary users set for devices from an SMS Provider via WMI
   resource-id                   Get the resourceID for a username or device from an SMS Provider via WMI
   naa, secrets                  Request the machine policy from a management point via HTTP to obtain credentials for network access accounts, collection variables, and task sequences
+  policies                      Request and write all machine policy assignments from a management point
   site-info                     Get information about the site, including the site server name, from a domain controller via LDAP
   site-push-settings            Get automatic client push installation settings from an SMS Provider via WMI
   software                      Query a management point for distribution point content locations
@@ -975,6 +976,8 @@ Request the machine policy from a management point via HTTP to obtain credential
 - Domain computer account credentials
     OR
 - Local Administrators group membership on a client
+    OR
+- PXE certificate and media GUID
 
 ### Usage
 ```
@@ -985,6 +988,7 @@ Options:
                                               registered device
   -i, --client-id <client-id>                 The SMS client GUID to use that corresponds to a previously registered
                                               device and certificate
+  -m, --media-id <media-id>                   The media GUID for a PXE image. Use with a PXE certificate.
   -o, --output-file <output-file>             The path where the policy XML will be written to
   -p, --password <password>                   The password for the specified computer account
   -r, --register-client <register-client>     The name of the device to register as a new client (required when user is
@@ -1085,6 +1089,48 @@ NetworkAccessPassword: <password>
 
 [+] Completed execution in 00:00:05.9045603
 ```
+---
+
+# get policies
+
+### Description
+Request and write all machine policy assignments from a management point. Secret policies are decrypted when the supplied client certificate can decrypt them. Non-secret policies are written as returned by the management point.
+
+### Requirements
+- Domain computer account credentials
+    OR
+- Local Administrators group membership on a client
+    OR
+- A certificate and SMS client GUID for a previously registered device
+
+### Usage
+```
+SharpSCCM get policies [options]
+
+Options:
+  -c, --certificate <certificate>             The encoded X509 certificate blob for a previously registered device
+  -i, --client-id <client-id>                 The SMS client GUID for the certificate
+  -o, --output-dir <output-dir>               Directory where retrieved policy XML files are written
+  -p, --password <password>                   The password for the specified computer account
+  -r, --register-client <register-client>     The name of the device to register as a new client
+  -u, --username <username>                   The computer account name, including the trailing "$"
+  -mp, --management-point <management-point>  The management point to connect to
+  -sc, --site-code <site-code>                The three-character site code
+```
+
+### Examples
+Retrieve all policies for the local client and write them to `C:\\Temp\\SharpSCCMPolicies`:
+```
+.\SharpSCCM.exe get policies -o C:\Temp\SharpSCCMPolicies
+```
+
+Use a previously registered device certificate and SMS client GUID:
+```
+.\SharpSCCM.exe get policies -c <certificate-hex> -i <sms-client-guid> -o C:\Temp\SharpSCCMPolicies
+```
+
+`get policies` does not support the PXE media GUID (`-m`) authentication flow. Use `get secrets` with `-c` and `-m` for that flow.
+
 ---
 
 # get site-info
